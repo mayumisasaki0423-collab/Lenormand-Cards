@@ -1,0 +1,543 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ルノルマン ✦ 一枚引き</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@400;700&family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=Noto+Serif+JP:wght@300;400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --gold: #c9a84c;
+    --gold-light: #e8d5a0;
+    --gold-dark: #8b6914;
+    --deep: #0a0612;
+    --midnight: #0f0a1a;
+    --ink: #1a1228;
+    --mist: rgba(201,168,76,0.08);
+    --card-bg: #12091f;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--deep);
+    color: var(--gold-light);
+    font-family: 'Cormorant Garamond', 'Noto Serif JP', serif;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    position: relative;
+  }
+
+  /* Star field */
+  .stars {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+  }
+  .star {
+    position: absolute;
+    border-radius: 50%;
+    background: var(--gold-light);
+    animation: twinkle var(--d) ease-in-out infinite;
+    animation-delay: var(--delay);
+  }
+  @keyframes twinkle {
+    0%, 100% { opacity: 0.1; transform: scale(1); }
+    50% { opacity: 0.8; transform: scale(1.4); }
+  }
+
+  /* Orbiting rings */
+  .ring {
+    position: fixed;
+    border-radius: 50%;
+    border: 1px solid rgba(201,168,76,0.06);
+    pointer-events: none;
+    z-index: 0;
+    animation: rotate var(--rd) linear infinite;
+    animation-direction: var(--dir);
+  }
+  @keyframes rotate { from { transform: translate(-50%,-50%) rotate(0deg); } to { transform: translate(-50%,-50%) rotate(360deg); } }
+
+  /* Main container */
+  .container {
+    position: relative;
+    z-index: 10;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0;
+    padding: 2rem;
+    max-width: 520px;
+    width: 100%;
+  }
+
+  /* Header */
+  .header {
+    text-align: center;
+    margin-bottom: 2.5rem;
+    animation: fadeDown 1.2s ease both;
+  }
+  .header .ornament {
+    font-size: 1.1rem;
+    letter-spacing: 0.5rem;
+    color: var(--gold);
+    opacity: 0.6;
+    margin-bottom: 0.6rem;
+  }
+  .header h1 {
+    font-family: 'Cinzel Decorative', serif;
+    font-size: clamp(1.1rem, 4vw, 1.6rem);
+    font-weight: 400;
+    color: var(--gold);
+    letter-spacing: 0.15em;
+    text-shadow: 0 0 30px rgba(201,168,76,0.4);
+    line-height: 1.4;
+  }
+  .header .subtitle {
+    font-size: 0.85rem;
+    color: rgba(232,213,160,0.5);
+    margin-top: 0.5rem;
+    letter-spacing: 0.2em;
+    font-style: italic;
+  }
+
+  @keyframes fadeDown {
+    from { opacity:0; transform: translateY(-20px); }
+    to { opacity:1; transform: translateY(0); }
+  }
+
+  /* Divider */
+  .divider {
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+    margin-bottom: 2rem;
+    opacity: 0.4;
+    animation: fadeDown 1.4s ease both;
+  }
+  .divider::before, .divider::after {
+    content: '';
+    height: 1px;
+    width: 60px;
+    background: linear-gradient(to right, transparent, var(--gold));
+  }
+  .divider::after { background: linear-gradient(to left, transparent, var(--gold)); }
+  .divider span { color: var(--gold); font-size: 0.7rem; }
+
+  /* Phase screens */
+  .phase {
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    width: 100%;
+    animation: phaseIn 0.8s ease both;
+  }
+  .phase.active { display: flex; }
+  @keyframes phaseIn {
+    from { opacity:0; transform: translateY(16px) scale(0.98); }
+    to { opacity:1; transform: translateY(0) scale(1); }
+  }
+
+  /* Card back deck */
+  .deck-area {
+    position: relative;
+    width: 160px;
+    height: 240px;
+    margin-bottom: 2.5rem;
+    cursor: pointer;
+  }
+  .deck-card {
+    position: absolute;
+    width: 150px;
+    height: 230px;
+    border-radius: 10px;
+    border: 1px solid rgba(201,168,76,0.3);
+    background: var(--card-bg);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: transform 0.3s ease;
+  }
+  .deck-card:nth-child(1) { top: 8px; left: 8px; opacity: 0.3; }
+  .deck-card:nth-child(2) { top: 4px; left: 4px; opacity: 0.5; }
+  .deck-card:nth-child(3) { top: 0; left: 0; opacity: 1; }
+  .deck-card .card-pattern {
+    width: 120px;
+    height: 200px;
+    border: 1px solid rgba(201,168,76,0.2);
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: repeating-linear-gradient(
+      45deg,
+      rgba(201,168,76,0.03),
+      rgba(201,168,76,0.03) 2px,
+      transparent 2px,
+      transparent 10px
+    );
+  }
+  .deck-card .card-pattern::after {
+    content: '✦';
+    font-size: 2rem;
+    color: rgba(201,168,76,0.3);
+  }
+  .deck-area:hover .deck-card:nth-child(3) {
+    transform: translateY(-8px);
+    box-shadow: 0 20px 40px rgba(0,0,0,0.6), 0 0 20px rgba(201,168,76,0.15);
+  }
+
+  .draw-prompt {
+    text-align: center;
+    animation: pulse 3s ease-in-out infinite;
+  }
+  @keyframes pulse {
+    0%,100% { opacity: 0.6; }
+    50% { opacity: 1; }
+  }
+  .draw-prompt p {
+    font-size: 0.95rem;
+    color: var(--gold-light);
+    letter-spacing: 0.15em;
+    margin-bottom: 0.4rem;
+  }
+  .draw-prompt small {
+    font-size: 0.75rem;
+    color: rgba(201,168,76,0.4);
+    letter-spacing: 0.1em;
+    font-style: italic;
+  }
+
+  /* Draw button */
+  .btn-draw {
+    margin-top: 1.5rem;
+    background: transparent;
+    border: 1px solid var(--gold);
+    color: var(--gold);
+    font-family: 'Cinzel Decorative', serif;
+    font-size: 0.75rem;
+    letter-spacing: 0.3em;
+    padding: 0.9rem 2.5rem;
+    border-radius: 2px;
+    cursor: pointer;
+    position: relative;
+    overflow: hidden;
+    transition: all 0.4s ease;
+  }
+  .btn-draw::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: var(--gold);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.4s ease;
+  }
+  .btn-draw span { position: relative; z-index: 1; }
+  .btn-draw:hover { color: var(--deep); }
+  .btn-draw:hover::before { transform: scaleX(1); }
+
+  /* Reveal phase */
+  .reveal-card {
+    position: relative;
+    width: 200px;
+    height: 300px;
+    perspective: 1000px;
+    margin-bottom: 2rem;
+  }
+  .card-inner {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    transform-style: preserve-3d;
+    transition: transform 1.2s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  .card-inner.flipped { transform: rotateY(180deg); }
+  .card-face, .card-back-face {
+    position: absolute;
+    inset: 0;
+    backface-visibility: hidden;
+    border-radius: 12px;
+    border: 1px solid rgba(201,168,76,0.4);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+  .card-back-face {
+    background: var(--card-bg);
+    background-image:
+      repeating-linear-gradient(45deg, rgba(201,168,76,0.04), rgba(201,168,76,0.04) 2px, transparent 2px, transparent 12px);
+  }
+  .card-back-face::after {
+    content: '✦';
+    font-size: 3rem;
+    color: rgba(201,168,76,0.2);
+  }
+  .card-face {
+    background: linear-gradient(160deg, #1a0f2e, #0a0612);
+    transform: rotateY(180deg);
+    box-shadow: 0 0 40px rgba(201,168,76,0.15), inset 0 0 60px rgba(0,0,0,0.4);
+    padding: 1.5rem 1.2rem;
+    gap: 0.8rem;
+  }
+  .card-number {
+    font-family: 'Cinzel Decorative', serif;
+    font-size: 0.6rem;
+    color: rgba(201,168,76,0.5);
+    letter-spacing: 0.3em;
+  }
+  .card-emoji {
+    font-size: 3.2rem;
+    filter: drop-shadow(0 0 10px rgba(201,168,76,0.3));
+    animation: floatIcon 4s ease-in-out infinite;
+  }
+  @keyframes floatIcon {
+    0%,100% { transform: translateY(0); }
+    50% { transform: translateY(-6px); }
+  }
+  .card-name-ja {
+    font-family: 'Noto Serif JP', serif;
+    font-size: 1.1rem;
+    color: var(--gold);
+    letter-spacing: 0.2em;
+    text-align: center;
+  }
+  .card-name-en {
+    font-size: 0.65rem;
+    color: rgba(201,168,76,0.4);
+    letter-spacing: 0.25em;
+    font-style: italic;
+  }
+  .card-border-inner {
+    position: absolute;
+    inset: 8px;
+    border: 1px solid rgba(201,168,76,0.15);
+    border-radius: 8px;
+    pointer-events: none;
+  }
+
+  /* Reading text */
+  .reading-box {
+    width: 100%;
+    background: rgba(201,168,76,0.04);
+    border: 1px solid rgba(201,168,76,0.15);
+    border-radius: 6px;
+    padding: 1.5rem;
+    margin-bottom: 1.5rem;
+    animation: fadeUp 1s 1.5s ease both;
+    opacity: 0;
+  }
+  @keyframes fadeUp {
+    from { opacity:0; transform:translateY(10px); }
+    to { opacity:1; transform:translateY(0); }
+  }
+  .reading-label {
+    font-size: 0.6rem;
+    color: rgba(201,168,76,0.4);
+    letter-spacing: 0.4em;
+    text-transform: uppercase;
+    margin-bottom: 0.8rem;
+  }
+  .reading-text {
+    font-size: 0.95rem;
+    line-height: 2;
+    color: rgba(232,213,160,0.85);
+    font-weight: 300;
+  }
+  .keywords {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: 1rem;
+  }
+  .keyword {
+    font-size: 0.65rem;
+    color: var(--gold);
+    border: 1px solid rgba(201,168,76,0.3);
+    border-radius: 2px;
+    padding: 0.2rem 0.6rem;
+    letter-spacing: 0.15em;
+  }
+
+  /* Reset button */
+  .btn-reset {
+    background: transparent;
+    border: none;
+    color: rgba(201,168,76,0.4);
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 0.8rem;
+    letter-spacing: 0.25em;
+    cursor: pointer;
+    padding: 0.5rem;
+    transition: color 0.3s;
+    font-style: italic;
+    animation: fadeUp 1s 2s ease both;
+    opacity: 0;
+  }
+  .btn-reset:hover { color: var(--gold); }
+
+  /* Loading shimmer */
+  .shimmer {
+    width: 100%;
+    height: 80px;
+    background: linear-gradient(90deg, rgba(201,168,76,0.04) 25%, rgba(201,168,76,0.1) 50%, rgba(201,168,76,0.04) 75%);
+    background-size: 200% 100%;
+    animation: shimmer 1.5s infinite;
+    border-radius: 4px;
+  }
+  @keyframes shimmer { from { background-position: 200% 0; } to { background-position: -200% 0; } }
+
+  /* Footer */
+  .footer-note {
+    position: fixed;
+    bottom: 1.5rem;
+    font-size: 0.65rem;
+    color: rgba(201,168,76,0.2);
+    letter-spacing: 0.2em;
+    font-style: italic;
+  }
+</style>
+</head>
+<body>
+
+<div class="stars" id="stars"></div>
+<div class="container">
+  <div class="header">
+    <div class="ornament">✦ ✦ ✦</div>
+    <h1>LENORMAND</h1>
+    <div class="subtitle">〜 鑑定をお待ちの間に 〜</div>
+  </div>
+  <div class="divider"><span>✦</span></div>
+
+  <!-- Phase 1: Draw -->
+  <div class="phase active" id="phase-draw">
+    <div class="deck-area" id="deckArea" onclick="startDraw()">
+      <div class="deck-card"><div class="card-pattern"></div></div>
+      <div class="deck-card"><div class="card-pattern"></div></div>
+      <div class="deck-card"><div class="card-pattern"></div></div>
+    </div>
+    <div class="draw-prompt">
+      <p>心を静め、カードに触れてください</p>
+      <small>今あなたに必要なメッセージが届きます</small>
+    </div>
+    <button class="btn-draw" onclick="startDraw()"><span>カードを引く</span></button>
+  </div>
+
+  <!-- Phase 2: Reveal -->
+  <div class="phase" id="phase-reveal">
+    <div class="reveal-card">
+      <div class="card-inner" id="cardInner">
+        <div class="card-back-face"></div>
+        <div class="card-face">
+          <div class="card-border-inner"></div>
+          <div class="card-number" id="cardNumber"></div>
+          <div class="card-emoji" id="cardEmoji"></div>
+          <div class="card-name-ja" id="cardNameJa"></div>
+          <div class="card-name-en" id="cardNameEn"></div>
+        </div>
+      </div>
+    </div>
+    <div class="reading-box" id="readingBox">
+      <div class="reading-label">✦ Today's Message</div>
+      <div class="reading-text" id="readingText"></div>
+      <div class="keywords" id="keywords"></div>
+    </div>
+    <button class="btn-reset" onclick="reset()">↺ もう一度引く</button>
+  </div>
+</div>
+
+<div class="footer-note">✦ ルノルマンカード 36枚 ✦</div>
+
+<script>
+const lenormand = [
+  { n:1,  emoji:'🐴', ja:'騎士',   en:'The Rider',     msg:'吉報や新しい知らせがあなたのもとへ届こうとしています。期待していたことが動き始めるサインです。', keys:['訪問','ニュース','素早い動き'] },
+  { n:2,  emoji:'🍀', ja:'クローバー', en:'The Clover',  msg:'小さな幸運があなたを包んでいます。力まず自然体でいることで、思わぬ幸せが舞い込みます。', keys:['幸運','チャンス','気軽さ'] },
+  { n:3,  emoji:'⛵', ja:'船',     en:'The Ship',      msg:'遠くへの憧れ、旅立ちの予感。外の世界からあなたへの招待状が届いています。', keys:['旅','変化','外国'] },
+  { n:4,  emoji:'🏠', ja:'家',     en:'The House',     msg:'家族や身近な人とのつながりが今のあなたを支えています。安心できる場所を大切に。', keys:['家庭','安定','プライベート'] },
+  { n:5,  emoji:'🌳', ja:'木',     en:'The Tree',      msg:'あなたの根はしっかりと大地に張られています。健康と成長のエネルギーが満ちています。', keys:['健康','成長','生命力'] },
+  { n:6,  emoji:'☁️', ja:'雲',     en:'The Clouds',    msg:'今は霧の中にいるかもしれません。でも雲は必ず晴れます。焦らず流れを待ちましょう。', keys:['不確かさ','迷い','一時的混乱'] },
+  { n:7,  emoji:'🐍', ja:'蛇',     en:'The Snake',     msg:'複雑な状況の中に知恵が宿っています。直感を信じ、慎重に道を選んでください。', keys:['知恵','複雑さ','変容'] },
+  { n:8,  emoji:'⚰️', ja:'棺',     en:'The Coffin',    msg:'何かが終わろうとしています。それはあなたが新しく生まれ変わるための大切な過程です。', keys:['終わり','変容','手放し'] },
+  { n:9,  emoji:'💐', ja:'花束',   en:'The Bouquet',   msg:'美しさと喜びがあなたの周りに溢れています。感謝の気持ちが、さらなる豊かさを引き寄せます。', keys:['喜び','美','贈り物'] },
+  { n:10, emoji:'⚔️', ja:'鎌',     en:'The Scythe',    msg:'決断のときが来ています。迷わず切り込む勇気が、新しい地平を開きます。', keys:['決断','切断','瞬間'] },
+  { n:11, emoji:'🌿', ja:'鞭',     en:'The Whip',      msg:'繰り返すパターンに気づくときです。意識的に変えることで、循環を断ち切れます。', keys:['繰り返し','浄化','課題'] },
+  { n:12, emoji:'🦉', ja:'鳥',     en:'The Birds',     msg:'コミュニケーションが活発になります。大切な会話や、心が躍るような交流が待っています。', keys:['会話','交流','噂'] },
+  { n:13, emoji:'👦', ja:'子供',   en:'The Child',     msg:'純粋な心で物事を見てみてください。新しい始まりには、子供のような好奇心が力になります。', keys:['純粋','新しい始まり','無邪気さ'] },
+  { n:14, emoji:'🦊', ja:'狐',     en:'The Fox',       msg:'周囲をよく観察する時です。賢明に、しかし正直に動くことで、最善の結果が生まれます。', keys:['賢さ','注意','策略'] },
+  { n:15, emoji:'🐻', ja:'熊',     en:'The Bear',      msg:'強さと保護のエネルギーに包まれています。リーダーシップを発揮する場面が来ます。', keys:['力','保護','豊かさ'] },
+  { n:16, emoji:'✨', ja:'星',     en:'The Stars',     msg:'宇宙があなたを導いています。夢を高く掲げて。直感は今、最も輝いています。', keys:['希望','直感','インスピレーション'] },
+  { n:17, emoji:'🦢', ja:'コウノトリ', en:'The Stork', msg:'変化と移行の時。新しい段階へと移っていく準備が整っています。', keys:['変化','移動','新段階'] },
+  { n:18, emoji:'🐕', ja:'犬',     en:'The Dog',       msg:'信頼できる人があなたのそばにいます。友情と誠実さがあなたを守っています。', keys:['友情','忠誠','信頼'] },
+  { n:19, emoji:'🏰', ja:'塔',     en:'The Tower',     msg:'少し距離を置いて全体を見渡す時。高い視点から物事の本質が見えてきます。', keys:['孤独','視野','権威'] },
+  { n:20, emoji:'🌸', ja:'庭',     en:'The Garden',    msg:'社交と交流のエネルギーが満ちています。人と集い、分かち合うことで喜びが増えます。', keys:['社交','公','集まり'] },
+  { n:21, emoji:'⛰️', ja:'山',     en:'The Mountain',  msg:'障害はあなたを鍛えるために存在します。一歩一歩、着実に越えていきましょう。', keys:['障害','挑戦','忍耐'] },
+  { n:22, emoji:'🛣️', ja:'道',     en:'The Ways',      msg:'選択肢の岐路に立っています。どちらの道も可能性に満ちています。心の声を聴いて。', keys:['選択','岐路','可能性'] },
+  { n:23, emoji:'🐭', ja:'ネズミ', en:'The Mice',      msg:'何かが少しずつ消耗しているかもしれません。エネルギーの使い方を見直す時です。', keys:['消耗','損失','注意'] },
+  { n:24, emoji:'❤️', ja:'ハート', en:'The Heart',     msg:'愛と感情があなたの中心にあります。心から望むことを、素直に表現してみてください。', keys:['愛','感情','情熱'] },
+  { n:25, emoji:'💍', ja:'指輪',   en:'The Ring',      msg:'縁と約束のエネルギーが動いています。大切なつながりが深まる予感がします。', keys:['縁','約束','契約'] },
+  { n:26, emoji:'📚', ja:'本',     en:'The Book',      msg:'まだ明かされていない秘密や知識があります。学びと探求があなたを次のステージへ。', keys:['秘密','知識','学び'] },
+  { n:27, emoji:'✉️', ja:'手紙',   en:'The Letter',    msg:'重要なコミュニケーションがあなたを待っています。言葉にして伝えることの大切さを感じる時。', keys:['メッセージ','書類','伝達'] },
+  { n:28, emoji:'👨', ja:'男性',   en:'The Gentleman', msg:'重要な男性との関わりが今のテーマです。その人からの影響を受け取る準備を。', keys:['男性','影響','人物'] },
+  { n:29, emoji:'👩', ja:'女性',   en:'The Lady',      msg:'重要な女性のエネルギーがあなたに関わっています。直感的な知恵を活かして。', keys:['女性','直感','人物'] },
+  { n:30, emoji:'🍀', ja:'百合',   en:'The Lily',      msg:'平和と純粋さに包まれた時。成熟した知恵と穏やかな喜びを感じてください。', keys:['平和','純粋','成熟'] },
+  { n:31, emoji:'☀️', ja:'太陽',   en:'The Sun',       msg:'輝かしい成功と喜びのエネルギーがあなたを照らしています。全てがうまくいく予感。', keys:['成功','喜び','活力'] },
+  { n:32, emoji:'🌙', ja:'月',     en:'The Moon',      msg:'深い感情と直感が鮮明になっています。夢が重要なメッセージを持っているかもしれません。', keys:['直感','感情','名誉'] },
+  { n:33, emoji:'🔑', ja:'鍵',     en:'The Key',       msg:'求めていた答えが見つかります。扉はすでに開かれています。あとは進むだけ。', keys:['答え','解決','確信'] },
+  { n:34, emoji:'🐟', ja:'魚',     en:'The Fish',      msg:'豊かさと流れのエネルギーが満ちています。物質的にも精神的にも充実した時期です。', keys:['豊かさ','流れ','独立'] },
+  { n:35, emoji:'⚓', ja:'碇',     en:'The Anchor',    msg:'安定と持続のエネルギーに支えられています。信じた道を揺るがず歩み続けてください。', keys:['安定','持続','希望'] },
+  { n:36, emoji:'🎠', ja:'十字架', en:'The Cross',     msg:'運命の流れの中にいます。試練も含め、全ての経験があなたを導く光となっています。', keys:['運命','試練','信仰'] },
+];
+
+function generateStars() {
+  const c = document.getElementById('stars');
+  for (let i = 0; i < 80; i++) {
+    const s = document.createElement('div');
+    s.className = 'star';
+    const size = Math.random() * 2.5 + 0.5;
+    s.style.cssText = `
+      width:${size}px;height:${size}px;
+      top:${Math.random()*100}%;left:${Math.random()*100}%;
+      --d:${2+Math.random()*5}s;--delay:${Math.random()*6}s;
+    `;
+    c.appendChild(s);
+  }
+}
+
+function startDraw() {
+  const card = lenormand[Math.floor(Math.random() * lenormand.length)];
+
+  document.getElementById('cardNumber').textContent = `No. ${card.n}`;
+  document.getElementById('cardEmoji').textContent = card.emoji;
+  document.getElementById('cardNameJa').textContent = card.ja;
+  document.getElementById('cardNameEn').textContent = card.en;
+  document.getElementById('readingText').textContent = card.msg;
+
+  const kw = document.getElementById('keywords');
+  kw.innerHTML = card.keys.map(k => `<span class="keyword">${k}</span>`).join('');
+
+  document.getElementById('phase-draw').classList.remove('active');
+  document.getElementById('phase-reveal').classList.add('active');
+
+  setTimeout(() => {
+    document.getElementById('cardInner').classList.add('flipped');
+  }, 600);
+}
+
+function reset() {
+  document.getElementById('cardInner').classList.remove('flipped');
+  document.getElementById('phase-reveal').classList.remove('active');
+  setTimeout(() => {
+    document.getElementById('phase-draw').classList.add('active');
+  }, 400);
+}
+
+generateStars();
+</script>
+</body>
+</html>
